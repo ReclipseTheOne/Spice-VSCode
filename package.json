@@ -1,8 +1,8 @@
 {
   "name": "spice-language",
   "displayName": "Spice Language Support",
-  "description": "Language support for Spice (.spc) - A Python superset with static typing features",
-  "version": "0.3.1",
+  "description": "Language support for Spice (.spc) - Python, with interfaces, generics and compile-time checks",
+  "version": "0.4.0",
   "publisher": "reclipse",
   "engines": {
     "vscode": "^1.93.0"
@@ -71,6 +71,24 @@
           "type": "boolean",
           "default": true,
           "description": "Check for built-in function overrides before running code"
+        },
+        "spice.lookupPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Extra directories to resolve module names against, on top of the workspace folder and the interpreter's own paths. Needed when sources live somewhere other than the workspace root, e.g. `${workspaceFolder}/src`. Changing this restarts the language server."
+        },
+        "spice.projectEntry": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Entry point for `Spice: Compile Project`, relative to the workspace root. A directory needs a `__main__.spc` inside it. Empty means the workspace root itself."
+        },
+        "spice.outputDirectory": {
+          "type": "string",
+          "default": "build",
+          "markdownDescription": "Where `Spice: Compile Project` writes to, relative to the workspace root. The source tree is mirrored under it."
         }
       }
     },
@@ -78,6 +96,14 @@
       {
         "command": "spice.compile",
         "title": "Spice: Compile to Python"
+      },
+      {
+        "command": "spice.compileProject",
+        "title": "Spice: Compile Project"
+      },
+      {
+        "command": "spice.restartServer",
+        "title": "Spice: Restart Language Server"
       },
       {
         "command": "spice.run",
