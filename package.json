@@ -1,8 +1,8 @@
 {
   "name": "spice-language",
   "displayName": "Spice Language Support",
-  "description": "Language support for Spice (.spc) - Python, with interfaces, generics and compile-time checks",
-  "version": "0.4.0",
+  "description": "Python-compatible Spice with optional typing, native numeric types, and Python/Cython/executable builds",
+  "version": "0.5.0",
   "publisher": "reclipse",
   "engines": {
     "vscode": "^1.93.0"
@@ -67,10 +67,10 @@
           "default": "spicy",
           "description": "Path to the Spice compiler executable"
         },
-        "spice.checkBuiltinOverrides": {
+        "spice.strictTypes": {
           "type": "boolean",
-          "default": true,
-          "description": "Check for built-in function overrides before running code"
+          "default": false,
+          "description": "Opt in to static type diagnostics and checking for any output target. Explicit native declarations are validated even when this is off."
         },
         "spice.lookupPaths": {
           "type": "array",
@@ -89,13 +89,33 @@
           "type": "string",
           "default": "build",
           "markdownDescription": "Where `Spice: Compile Project` writes to, relative to the workspace root. The source tree is mirrored under it."
+        },
+        "spice.emit": {
+          "type": "string",
+          "enum": [
+            "py",
+            "pyx",
+            "exe"
+          ],
+          "default": "py",
+          "enumDescriptions": [
+            "Python source with Python runtime semantics.",
+            "Cython extension source.",
+            "Native executable (embedded Python runtime)."
+          ],
+          "description": "Output target for file/project builds, Run, and editor analysis. Static typing is optional for every target."
+        },
+        "spice.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "description": "Python interpreter used to run generated Python output. Use the environment containing your spice-lang runtime."
         }
       }
     },
     "commands": [
       {
         "command": "spice.compile",
-        "title": "Spice: Compile to Python"
+        "title": "Spice: Compile Current File"
       },
       {
         "command": "spice.compileProject",
@@ -112,10 +132,6 @@
       {
         "command": "spice.checkSyntax",
         "title": "Spice: Check Syntax"
-      },
-      {
-        "command": "spice.enableBuiltinOverrideCheck",
-        "title": "Spice: Re-enable Built-in Override Warnings"
       }
     ],
     "keybindings": [
@@ -131,6 +147,20 @@
         "mac": "cmd+shift+r",
         "when": "resourceExtname == .spc"
       }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "spice",
+        "required": [
+          "file"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Spice source entry being run."
+          }
+        }
+      }
     ]
   },
   "scripts": {
@@ -139,27 +169,20 @@
     "check-types": "tsc --noEmit",
     "watch": "node esbuild.js --watch",
     "package": "npm run check-types && node esbuild.js --production",
-    "pretest": "npm run compile && npm run lint",
-    "lint": "eslint src --ext ts",
-    "test": "node ./out/test/runTest.js"
+    "pretest": "npm run compile",
+    "test": "node --test tests/*.test.cjs"
   },
   "devDependencies": {
     "@types/node": "16.x",
     "@types/vscode": "*",
-    "@typescript-eslint/eslint-plugin": "^5.45.0",
-    "@typescript-eslint/parser": "^5.45.0",
-    "@vscode/test-electron": "^2.2.0",
     "esbuild": "^0.28.1",
-    "eslint": "^8.28.0",
     "typescript": "^4.9.3"
   },
   "dependencies": {
-    "vscode-languageclient": "^8.1.0",
-    "vscode-languageserver": "^8.1.0",
-    "vscode-languageserver-textdocument": "^1.0.12"
+    "vscode-languageclient": "^8.1.0"
   },
   "author": "",
-  "license": "ISC",
+  "license": "SEE LICENSE IN LICENSE",
   "bugs": {
     "url": "https://github.com/ReclipseTheOne/Spice-VSCode"
   },

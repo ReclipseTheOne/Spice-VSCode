@@ -23,7 +23,7 @@
   ],
   "wordPattern": "(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\#\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\?\\s]+)",
   "indentationRules": {
-    "increaseIndentPattern": "^\\s*(class|def|if|elif|else|for|while|try|except|finally|with|interface|abstract\\s+class|final\\s+class|switch|case|default).*:\\s*$|^.*\\{\\s*$",
+    "increaseIndentPattern": "^\\s*(?:(?:async\\s+)?(?:class|def|if|elif|else|for|while|try|except\\*?|finally|with)|match|case|interface|struct|abstract\\s+class|final\\s+class|switch|default)\\b.*:\\s*(?:#.*)?$|^.*\\{\\s*(?:#.*)?$",
     "decreaseIndentPattern": "^\\s*(\\}|elif|else|except|finally).*$"
   }
 }

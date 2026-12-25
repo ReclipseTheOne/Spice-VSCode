@@ -15,25 +15,16 @@
       "include": "#numbers"
     },
     {
+      "include": "#declarations"
+    },
+    {
       "include": "#keywords"
     },
     {
-      "include": "#modifiers"
+      "include": "#native-types"
     },
     {
-      "include": "#operators"
-    },
-    {
-      "include": "#classes"
-    },
-    {
-      "include": "#interfaces"
-    },
-    {
-      "include": "#enums"
-    },
-    {
-      "include": "#dataclasses"
+      "include": "#types"
     },
     {
       "include": "#enum-members"
@@ -42,13 +33,13 @@
       "include": "#type-annotations"
     },
     {
+      "include": "#operators"
+    },
+    {
       "include": "#type-constructors"
     },
     {
       "include": "#functions"
-    },
-    {
-      "include": "#types"
     },
     {
       "include": "#constants"
@@ -66,79 +57,81 @@
     "strings": {
       "patterns": [
         {
-          "name": "string.quoted.triple.spice",
-          "begin": "\"\"\"",
-          "end": "\"\"\""
-        },
-        {
-          "name": "string.quoted.triple.spice",
-          "begin": "'''",
-          "end": "'''"
-        },
-        {
           "name": "string.interpolated.spice",
-          "begin": "f\"",
-          "end": "\"",
+          "begin": "\\b(?:[fFtT][rR]?|[rR][fFtT])\"\"\"",
+          "end": "\"\"\"",
+          "patterns": [
+            {
+              "include": "#f-string-contents"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.spice",
+          "begin": "(?:\\b(?:[rRuUbB]|[bB][rR]|[rR][bB]))?\"\"\"",
+          "end": "\"\"\"",
           "patterns": [
             {
               "name": "constant.character.escape.spice",
               "match": "\\\\."
-            },
-            {
-              "name": "variable.other.interpolated.spice",
-              "match": "\\{[^}]+\\}"
             }
           ]
         },
         {
           "name": "string.interpolated.spice",
-          "begin": "f'",
+          "begin": "\\b(?:[fFtT][rR]?|[rR][fFtT])'''",
+          "end": "'''",
+          "patterns": [
+            {
+              "include": "#f-string-contents"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.spice",
+          "begin": "(?:\\b(?:[rRuUbB]|[bB][rR]|[rR][bB]))?'''",
+          "end": "'''",
+          "patterns": [
+            {
+              "name": "constant.character.escape.spice",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.interpolated.spice",
+          "begin": "\\b(?:[fFtT][rR]?|[rR][fFtT])\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "include": "#f-string-contents"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.spice",
+          "begin": "(?:\\b(?:[rRuUbB]|[bB][rR]|[rR][bB]))?\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.spice",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.interpolated.spice",
+          "begin": "\\b(?:[fFtT][rR]?|[rR][fFtT])'",
           "end": "'",
           "patterns": [
             {
-              "name": "constant.character.escape.spice",
-              "match": "\\\\."
-            },
-            {
-              "name": "variable.other.interpolated.spice",
-              "match": "\\{[^}]+\\}"
+              "include": "#f-string-contents"
             }
           ]
         },
         {
-          "name": "string.quoted.raw.spice",
-          "begin": "r\"",
-          "end": "\""
-        },
-        {
-          "name": "string.quoted.raw.spice",
-          "begin": "r'",
-          "end": "'"
-        },
-        {
-          "name": "string.regex.spice",
-          "begin": "REGEX\"",
-          "end": "\""
-        },
-        {
-          "name": "string.regex.spice",
-          "begin": "REGEX'",
-          "end": "'"
-        },
-        {
-          "name": "string.quoted.double.spice",
-          "begin": "\"",
-          "end": "\"",
-          "patterns": [
-            {
-              "name": "constant.character.escape.spice",
-              "match": "\\\\."
-            }
-          ]
-        },
-        {
-          "name": "string.quoted.single.spice",
-          "begin": "'",
+          "name": "string.quoted.spice",
+          "begin": "(?:\\b(?:[rRuUbB]|[bB][rR]|[rR][bB]))?'",
           "end": "'",
           "patterns": [
             {
@@ -149,11 +142,33 @@
         }
       ]
     },
+    "f-string-contents": {
+      "patterns": [
+        {
+          "name": "constant.character.escape.spice",
+          "match": "\\\\."
+        },
+        {
+          "name": "constant.character.escape.spice",
+          "match": "\\{\\{|\\}\\}"
+        },
+        {
+          "name": "meta.interpolation.spice",
+          "begin": "(?<!\\{)\\{(?!\\{)",
+          "end": "\\}",
+          "patterns": [
+            {
+              "include": "#f-expression"
+            }
+          ]
+        }
+      ]
+    },
     "annotations": {
       "patterns": [
         {
           "comment": "Compile-time annotation: @!name / @!name(args) - processed and stripped by the compiler",
-          "match": "(@!)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "^\\s*(@!)\\s*([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
               "name": "keyword.control.annotation.compile-time.spice"
@@ -165,7 +180,7 @@
         },
         {
           "comment": "Runtime annotation: @name / @name.path(args) - emitted as a Python decorator",
-          "match": "(@)\\s*([A-Za-z_][A-Za-z0-9_.]*)",
+          "match": "^\\s*(@)\\s*([A-Za-z_][A-Za-z0-9_.]*)",
           "captures": {
             "1": {
               "name": "punctuation.definition.annotation.spice"
@@ -180,95 +195,61 @@
     "numbers": {
       "patterns": [
         {
-          "name": "constant.numeric.float.scientific.spice",
-          "match": "\\b\\d+\\.\\d+[eE][+-]?\\d+\\b"
+          "name": "constant.numeric.imaginary.spice",
+          "match": "(?<!\\w)(?:\\d(?:_?\\d)*(?:\\.(?:\\d(?:_?\\d)*)?)?|\\.\\d(?:_?\\d)*)(?:[eE][+-]?\\d(?:_?\\d)*)?[jJ]\\b"
         },
         {
-          "name": "constant.numeric.integer.scientific.spice",
-          "match": "\\b\\d+[eE][+-]?\\d+\\b"
+          "name": "constant.numeric.hex.spice",
+          "match": "\\b0[xX](?:_?[0-9a-fA-F])+\\b"
         },
         {
-          "name": "constant.numeric.float.spice",
-          "match": "\\b\\d+\\.\\d+\\b"
+          "name": "constant.numeric.binary.spice",
+          "match": "\\b0[bB](?:_?[01])+\\b"
         },
         {
-          "name": "constant.numeric.integer.spice",
-          "match": "\\b\\d+\\b"
+          "name": "constant.numeric.octal.spice",
+          "match": "\\b0[oO](?:_?[0-7])+\\b"
+        },
+        {
+          "name": "constant.numeric.spice",
+          "match": "(?<!\\w)(?:\\d(?:_?\\d)*(?:\\.(?:\\d(?:_?\\d)*)?)?|\\.\\d(?:_?\\d)*)(?:[eE][+-]?\\d(?:_?\\d)*)?(?!\\w)"
         }
       ]
     },
     "keywords": {
       "patterns": [
         {
-          "name": "keyword.control.flow.spice",
-          "match": "\\b(if|elif|else|for|while|switch|case|default|break|continue|return|try|except|finally|raise|with|as)\\b"
-        },
-        {
-          "name": "keyword.control.import.spice",
-          "match": "\\b(import|from)\\b"
-        },
-        {
-          "name": "keyword.other.spice",
-          "match": "\\b(def|class|pass|lambda|in|is|and|or|not)\\b"
-        },
-        {
-          "name": "keyword.declaration.spice",
-          "match": "\\b(interface|extends|implements)\\b"
-        }
-      ]
-    },
-    "modifiers": {
-      "patterns": [
-        {
-          "name": "storage.modifier.spice",
-          "match": "\\b(abstract|final|static)\\b"
+          "name": "keyword.control.spice",
+          "match": "\\b(?:lazy(?=\\s+(?:import|from)\\b)|abstract|and|as|assert|async|await|break|case|class|continue|data|def|default|del|elif|else|enum|except|extends|final|finally|for|from|global|if|implements|import|in|interface|is|lambda|match|nonlocal|not|or|pass|raise|return|static|switch|try|type|while|with|yield)\\b"
         }
       ]
     },
     "operators": {
       "patterns": [
         {
-          "name": "keyword.operator.comparison.spice",
-          "match": "(==|!=|<=|>=|<|>)"
-        },
-        {
-          "name": "keyword.operator.arithmetic.spice",
-          "match": "(\\+|-|\\*|/|%|\\*\\*|//)"
-        },
-        {
           "name": "keyword.operator.assignment.spice",
-          "match": "(=|\\+=|-=|\\*=|/=|%=|\\*\\*=|//=)"
+          "match": "(?:\\*\\*=|//=|<<=|>>=|:=|\\+=|-=|\\*=|/=|%=|&=|\\|=|\\^=|@=|=(?!=|>))"
         },
         {
           "name": "keyword.operator.arrow.spice",
-          "match": "->"
+          "match": "(?:->|=>)"
+        },
+        {
+          "name": "keyword.operator.comparison.spice",
+          "match": "(?:==|!=|<=|>=|<(?!<)|>(?!>))"
+        },
+        {
+          "name": "keyword.operator.bitwise.spice",
+          "match": "(?:<<|>>|[&|^~])"
+        },
+        {
+          "name": "keyword.operator.arithmetic.spice",
+          "match": "(?:\\*\\*|//|[+*/%@-])"
         }
       ]
     },
     "functions": {
       "patterns": [
-        {
-          "match": "\\b(def)\\s+(\\w+)\\s*\\(",
-          "captures": {
-            "1": {
-              "name": "keyword.other.def.spice"
-            },
-            "2": {
-              "name": "entity.name.function.spice"
-            }
-          }
-        },
-        {
-          "match": "\\b(static\\s+def)\\s+(\\w+)\\s*\\(",
-          "captures": {
-            "1": {
-              "name": "storage.modifier.static.spice"
-            },
-            "2": {
-              "name": "entity.name.function.spice"
-            }
-          }
-        },
         {
           "match": "\\b(\\w+)\\s*\\(",
           "captures": {
@@ -346,6 +327,22 @@
         }
       ]
     },
+    "structs": {
+      "patterns": [
+        {
+          "comment": "Only a keyword in front of a name and a body, as `struct` is a module too",
+          "match": "\\b(struct)\\s+(\\w+)(?=\\s*(?:[{:]|$))",
+          "captures": {
+            "1": {
+              "name": "keyword.declaration.struct.spice"
+            },
+            "2": {
+              "name": "entity.name.type.struct.spice support.type.spice"
+            }
+          }
+        }
+      ]
+    },
     "dataclasses": {
       "patterns": [
         {
@@ -364,8 +361,13 @@
     "types": {
       "patterns": [
         {
+          "comment": "A typed array, e.g. array[float64], and not a variable of that name",
+          "name": "support.type.array.spice",
+          "match": "\\barray(?=\\[(?:u?int|float|c_|[A-Z])\\w*\\])"
+        },
+        {
           "name": "support.type.spice",
-          "match": "\\b(int|float|str|bool|list|dict|tuple|set|None|Any)\\b"
+          "match": "\\b(?:int|float|complex|str|bool|bytes|bytearray|memoryview|range|list|dict|tuple|set|frozenset|object|Any)\\b"
         }
       ]
     },
@@ -447,6 +449,72 @@
               "name": "support.type.spice"
             }
           }
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "include": "#classes"
+        },
+        {
+          "include": "#interfaces"
+        },
+        {
+          "include": "#enums"
+        },
+        {
+          "include": "#dataclasses"
+        },
+        {
+          "include": "#structs"
+        },
+        {
+          "match": "\\b(def)\\s+(\\w+)\\s*\\(",
+          "captures": {
+            "1": {
+              "name": "keyword.other.def.spice"
+            },
+            "2": {
+              "name": "entity.name.function.spice"
+            }
+          }
+        },
+        {
+          "match": "\\b(static\\s+def)\\s+(\\w+)\\s*\\(",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.static.spice"
+            },
+            "2": {
+              "name": "entity.name.function.spice"
+            }
+          }
+        }
+      ]
+    },
+    "f-expression": {
+      "patterns": [
+        {
+          "begin": "\\{",
+          "end": "\\}",
+          "patterns": [
+            {
+              "include": "#f-expression"
+            }
+          ]
+        },
+        {
+          "include": "$self"
+        }
+      ]
+    },
+    "native-types": {
+      "patterns": [
+        {
+          "comment": "Generated by scripts/update-language.py from the compiler implicit-import registry",
+          "name": "support.type.numeric.spice",
+          "match": "\\b(?:c_longdouble_complex|longdouble_complex|LongDoubleComplex|c_double_complex|c_float_complex|c_longdouble|c_ulonglong|Complex128|LongDouble|c_longlong|complex128|longdouble|Complex64|c_float32|c_float64|c_ssize_t|complex64|ulonglong|c_double|c_size_t|c_uint16|c_uint32|c_uint64|c_ushort|longlong|Float32|Float64|c_float|c_int16|c_int32|c_int64|c_short|c_ubyte|c_uint8|c_ulong|float32|float64|ssize_t|UInt16|UInt32|UInt64|c_bool|c_byte|c_int8|c_long|c_uint|double|single|size_t|uint16|uint32|uint64|ushort|Int16|Int32|Int64|UInt8|bool8|c_int|int16|int32|int64|short|ubyte|uint8|ulong|Bool|Int8|byte|int8|long|uint)\\b"
         }
       ]
     }

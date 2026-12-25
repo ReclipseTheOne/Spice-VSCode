@@ -81,16 +81,23 @@
     ],
     "description": "Data class declaration"
   },
+  "Struct": {
+    "prefix": "struct",
+    "body": [
+      "struct ${1:Name} {",
+      "\t${2:field}: ${3:float64};",
+      "}"
+    ],
+    "description": "Struct declaration, a value of C numbers that copies"
+  },
   "Switch": {
     "prefix": "switch",
     "body": [
       "switch (${1:value}) {",
-      "\tcase ${2:pattern}: {",
+      "\tcase ${2:pattern}:",
       "\t\t${3:pass};",
-      "\t}",
-      "\tdefault: {",
+      "\tdefault:",
       "\t\t${4:pass};",
-      "\t}",
       "}"
     ],
     "description": "Switch statement with cases and a default"
@@ -115,5 +122,30 @@
       "@!print_on_call(time_format=\"${1:%H:%M:%S}\")"
     ],
     "description": "Inject a timestamped log line when the function is called"
+  },
+  "Python Function": {
+    "prefix": "def",
+    "body": [
+      "def ${1:name}(${2:args}) {",
+      "\t${0:pass};",
+      "}"
+    ],
+    "description": "Dynamic Python function; typing is optional for every target"
+  },
+  "Native Numeric Function": {
+    "prefix": "native_def",
+    "body": [
+      "def ${1:name}(${2:value}: ${3:int64}) -> $3 {",
+      "\treturn ${0:value};",
+      "}"
+    ],
+    "description": "Explicit native numeric function; types are available without imports"
+  },
+  "Native Numeric Variable": {
+    "prefix": "native_var",
+    "body": [
+      "${1:value}: ${2:int64} = ${0:0};"
+    ],
+    "description": "Explicit native numeric storage"
   }
 }

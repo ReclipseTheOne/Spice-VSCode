@@ -1,6 +1,9 @@
+.git
 .vscode/**
 .vscode-test/**
 src/**
+scripts/**
+tests/**
 out/**
 .gitignore
 .yarnrc
