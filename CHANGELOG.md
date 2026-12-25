@@ -1,6 +1,6 @@
 # Change Log
 
-## 0.5.0
+## 0.5.0-1
 
 - Align with Spice 0.5 numeric semantics and implicit types, including signed/unsigned integers, floats, complex types, and C aliases.
 - Keep static typing optional for all emits; configure builds and diagnostics with `spice.emit`.

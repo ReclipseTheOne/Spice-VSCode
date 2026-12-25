@@ -2,7 +2,7 @@
   "name": "spice-language",
   "displayName": "Spice Language Support",
   "description": "Python-compatible Spice with optional typing, native numeric types, and Python/Cython/executable builds",
-  "version": "0.5.0",
+  "version": "0.5.0-1",
   "publisher": "reclipse",
   "engines": {
     "vscode": "^1.93.0"
